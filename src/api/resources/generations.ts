@@ -1,6 +1,7 @@
 import { fetchWithTimeout, type RequestOptions, type Transport } from "../../core/transport";
 import { Page, PagePromise, type ListResponse } from "../../core/pagination";
 import { queryString, segment } from "../../core/url";
+import { assertNonEmptyString, assertPlainObject } from "../../core/validation";
 import { pollUntil, type WaitOptions } from "../../core/poll";
 import { retryDelayMs, sleep, DEFAULT_RETRY_STATUS_CODES } from "../../core/retry";
 import { writeResponseToFile } from "../../core/files";
@@ -46,7 +47,9 @@ export class GenerationsResource {
    * `diffio-pro`, ...). Sent before the upload is ready it waits in `queued` and starts by itself.
    */
   async create(projectId: string, params: GenerationCreateParams, options?: RequestOptions): Promise<Generation> {
-    if (!params || typeof params.model !== "string" || !params.model.trim()) throw new TypeError("model is required");
+    segment(projectId, "projectId");
+    assertPlainObject(params);
+    assertNonEmptyString(params.model, "model");
     return this.transport.request<Generation>({
       method: "POST",
       path: `/projects/${segment(projectId, "projectId")}/generations`,
@@ -90,6 +93,8 @@ export class GenerationsResource {
     generationId: string,
     options: WaitOptions<Generation> & RequestOptions = {}
   ): Promise<Generation> {
+    segment(projectId, "projectId");
+    segment(generationId, "generationId");
     const { timeout, pollInterval, onProgress, ...requestOptions } = options;
     return pollUntil(
       () => this.get(projectId, generationId, requestOptions),

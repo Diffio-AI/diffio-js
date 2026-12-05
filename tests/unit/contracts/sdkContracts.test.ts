@@ -409,4 +409,57 @@ describe("SDK contracts", () => {
       expect(readme).toContain(`\`${opt}\``);
     }
   });
+
+  test("wait helpers eagerly reject blank IDs with TypeError before polling or hitting fetch", async () => {
+    let fetchCalls = 0;
+    const client = new DiffioClient({
+      apiKey: "diffio_test_key",
+      fetch: (async () => {
+        fetchCalls += 1;
+        throw new Error("fetch should not be called");
+      }) as typeof fetch
+    });
+
+    const aborted = new AbortController();
+    aborted.abort();
+
+    await expect(client.generations.wait("  ", "gen_1", { signal: aborted.signal })).rejects.toThrow(TypeError);
+    await expect(client.generations.wait("proj_1", "", { signal: aborted.signal })).rejects.toThrow(TypeError);
+    await expect(client.exports.wait("  ", "gen_1", "exp_1", { signal: aborted.signal })).rejects.toThrow(TypeError);
+    await expect(client.exports.wait("proj_1", " ", "exp_1", { signal: aborted.signal })).rejects.toThrow(TypeError);
+    await expect(client.exports.wait("proj_1", "gen_1", "", { signal: aborted.signal })).rejects.toThrow(TypeError);
+    await expect(client.assistant.waitTurn(" ", "gen_1", "turn_1", { signal: aborted.signal })).rejects.toThrow(TypeError);
+    await expect(client.assistant.waitTurn("proj_1", "", "turn_1", { signal: aborted.signal })).rejects.toThrow(TypeError);
+    await expect(client.assistant.waitTurn("proj_1", "gen_1", "  ", { signal: aborted.signal })).rejects.toThrow(TypeError);
+
+    expect(fetchCalls).toBe(0);
+  });
+
+  test("create methods guard against non-object params, blank required strings, and non-string metadata values", async () => {
+    let fetchCalls = 0;
+    const client = new DiffioClient({
+      apiKey: "diffio_test_key",
+      fetch: (async () => {
+        fetchCalls += 1;
+        throw new Error("fetch should not be called");
+      }) as typeof fetch
+    });
+
+    for (const invalid of [null, undefined, "not-an-object", 42, ["arr"]]) {
+      await expect(client.projects.create(invalid as unknown as never)).rejects.toThrow(TypeError);
+      await expect(client.generations.create("proj_1", invalid as unknown as never)).rejects.toThrow(TypeError);
+    }
+
+    await expect(client.projects.create({ file_name: "   " })).rejects.toThrow(TypeError);
+    await expect(
+      client.projects.create({ file_name: "clip.mp3", metadata: { ok: "yes", bad: 123 as unknown as string } })
+    ).rejects.toThrow(TypeError);
+    await expect(
+      client.projects.create({ file_name: "clip.mp3", metadata: ["not-a-record"] as unknown as Record<string, string> })
+    ).rejects.toThrow(TypeError);
+    await expect(client.generations.create(" ", { model: "diffio-flash" })).rejects.toThrow(TypeError);
+    await expect(client.generations.create("proj_1", { model: "   " })).rejects.toThrow(TypeError);
+
+    expect(fetchCalls).toBe(0);
+  });
 });

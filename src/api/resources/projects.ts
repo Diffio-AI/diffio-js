@@ -1,6 +1,7 @@
 import type { RequestOptions, Transport } from "../../core/transport";
 import { Page, PagePromise, type ListResponse } from "../../core/pagination";
 import { queryString, segment } from "../../core/url";
+import { assertNonEmptyString, assertPlainObject, assertStringRecord } from "../../core/validation";
 import { uploadToMediaHost } from "../../core/edgeUpload";
 import { resolveFileInput, type FileInput } from "../../core/files";
 import { DiffioError, DiffioUploadError } from "../../errors";
@@ -38,9 +39,9 @@ export class ProjectsResource {
    * `projects.upload(project, file)`. `generation: { model }` requests the first restore now.
    */
   async create(params: ProjectCreateParams, options?: RequestOptions): Promise<ProjectWithUpload> {
-    if (!params || typeof params.file_name !== "string" || !params.file_name.trim()) {
-      throw new TypeError("file_name is required");
-    }
+    assertPlainObject(params);
+    assertNonEmptyString(params.file_name, "file_name");
+    if (params.metadata !== undefined) assertStringRecord(params.metadata, "metadata");
     const { end_user: endUser, ...body } = params;
     return this.transport.request<ProjectWithUpload>({
       method: "POST",

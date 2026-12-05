@@ -139,6 +139,9 @@ export class ExportsResource {
     exportId: string,
     options: WaitOptions<GenerationExport> & RequestOptions & GenerationExportGetParams = {}
   ): Promise<GenerationExport> {
+    segment(projectId, "projectId");
+    segment(generationId, "generationId");
+    segment(exportId, "exportId");
     const { timeout, pollInterval, onProgress, file_name, ...requestOptions } = options;
     return pollUntil(
       () => this.get(projectId, generationId, exportId, { file_name }, requestOptions),
@@ -250,6 +253,9 @@ export class AssistantResource {
     turnId: string,
     options: WaitOptions<TranscriptAssistantTurn> & RequestOptions = {}
   ): Promise<TranscriptAssistantTurn> {
+    segment(projectId, "projectId");
+    segment(generationId, "generationId");
+    segment(turnId, "turnId");
     const { timeout, pollInterval, onProgress, ...requestOptions } = options;
     return pollUntil(
       () => this.getTurn(projectId, generationId, turnId, requestOptions),
