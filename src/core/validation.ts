@@ -21,3 +21,14 @@ export function assertStringRecord(value: unknown, name: string): asserts value 
     }
   }
 }
+
+/** Rejects values not contained in an allowed literal set with a TypeError. */
+export function assertEnumValue<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+  name: string
+): asserts value is T {
+  if (typeof value !== "string" || !allowed.includes(value as T)) {
+    throw new TypeError(`${name} must be one of: ${allowed.join(", ")}`);
+  }
+}

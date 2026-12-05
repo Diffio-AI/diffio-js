@@ -306,7 +306,17 @@ describe("SDK contracts", () => {
 
   test("README.md Method reference stays in sync with DiffioClient resources and methods", () => {
     const readme = readFileSync(join(ROOT, "README.md"), "utf8");
-    const documented = new Set(extractReadmeMethodReferenceMethods(readme));
+    const documentedList = extractReadmeMethodReferenceMethods(readme);
+    const seenDocumented = new Set<string>();
+    const duplicatedDocumented: string[] = [];
+    for (const entry of documentedList) {
+      if (seenDocumented.has(entry)) {
+        duplicatedDocumented.push(entry);
+      }
+      seenDocumented.add(entry);
+    }
+    expect(duplicatedDocumented).toEqual([]);
+    const documented = seenDocumented;
     const client = new DiffioClient({ apiKey: "diffio_test_key" });
 
     // Every resource method on DiffioClient must be documented in README.md Method reference
