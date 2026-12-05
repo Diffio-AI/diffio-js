@@ -141,6 +141,10 @@ jobs:
           }
           NODE
 
+      - name: Typecheck
+        if: ${{ steps.version.outputs.publish == 'true' && steps.check_exact.outputs.already_published != 'true' }}
+        run: npm run typecheck
+
       - name: Test
         if: ${{ steps.version.outputs.publish == 'true' && steps.check_exact.outputs.already_published != 'true' }}
         run: npm test

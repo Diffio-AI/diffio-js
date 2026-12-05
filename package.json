@@ -16,6 +16,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json --noEmit",
     "prepublishOnly": "npm run build",
     "version:registry": "node scripts/bump-version.mjs",
     "publish:registry": "node scripts/publish.mjs",

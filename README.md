@@ -268,7 +268,7 @@ the browser only what it needs.
 | `shares.getPublic(shareId)` | `GET /v2/shares/{share_id}` |
 | `usage.get(params?)` | `GET /v2/usage` |
 | `webhooks.portal()` | `POST /v2/webhooks/portal` |
-| `webhooks.verifySignature(payload, headers, secret)` | local check |
+| `webhooks.verifySignature(...)`, `webhooks.verifySignatureAsync(...)` | local check |
 | `restoreAudio(params)` | create, upload, wait, download |
 
 ## Upgrading from 0.x
